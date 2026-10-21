@@ -1,13 +1,13 @@
 package internal
 
 import (
+	"slices"
 	"sort"
-
-	"golang.org/x/exp/slices"
 )
 
-// This file is a Go port of `bevy_mikktspace/src/mikktspace.rs`, using the
-// default feature set (corrected-edge-sorting + corrected-vertex-welding).
+// This file is a Go port of `bevy_mikktspace/src/mikktspace.rs` (1.0.0), using
+// the behavior of the optional corrected-edge-sorting and
+// corrected-vertex-welding features (upstream defaults to the legacy C variants).
 
 // GenerateTangents generates tangent spaces for the provided geometry with the
 // grouping threshold disabled.
@@ -485,7 +485,7 @@ func generateTangentSpaces(
 		for _, f := range grp.faceIndices {
 			a := &good[f]
 
-			var index = OptionNone
+			index := OptionNone
 			for k := range 3 {
 				if a.assignedGroup[k] == OptionInt(grp.id) {
 					index = OptionInt(k)
@@ -797,16 +797,4 @@ func generateTangentSpacesForPartiallyDegenerateQuads(
 			tangentSpaces[dst+offset] = tangentSpaces[src+offset]
 		}
 	}
-}
-
-func intSliceEqual(a, b []int) bool {
-	if len(a) != len(b) {
-		return false
-	}
-	for i := range a {
-		if a[i] != b[i] {
-			return false
-		}
-	}
-	return true
 }

@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"compress/gzip"
 	"encoding/json"
+	"math"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -242,41 +243,22 @@ func TestGoldenAgainstReference(t *testing.T) {
 				require.Equalf(t, w.Normal, g.Normal, "entry %d: normal", i)
 				require.Equalf(t, w.TexCoord, g.TexCoord, "entry %d: tex_coord", i)
 
-				// Computed quantities are compared with a small tolerance to
-				// absorb last-ULP differences in the f64 acos backend.
-				requireVec3Close(t, w.Tangent, g.Tangent, i, "tangent")
-				requireVec3Close(t, w.BiTangent, g.BiTangent, i, "bi_tangent")
-				requireClosef(t, w.MagS, g.MagS, "entry %d: mag_s", i)
-				requireClosef(t, w.MagT, g.MagT, "entry %d: mag_t", i)
+				// The port is bit-exact with upstream, so computed values must
+				// match exactly. This also catches FMA fusion on arm64.
+				requireBitsEqual(t, w.Tangent[:], g.Tangent[:], i, "tangent")
+				requireBitsEqual(t, w.BiTangent[:], g.BiTangent[:], i, "bi_tangent")
+				requireBitsEqual(t, []float32{w.MagS, w.MagT}, []float32{g.MagS, g.MagT}, i, "mag_s/mag_t")
 			}
 		})
 	}
 }
 
-const floatTolerance = 1e-5
-
-func absf(x float32) float32 {
-	if x < 0 {
-		return -x
-	}
-	return x
-}
-
-func requireClosef(t *testing.T, want, got float32, msg string, args ...any) {
+func requireBitsEqual(t *testing.T, want, got []float32, i int, field string) {
 	t.Helper()
-	if absf(want-got) > floatTolerance {
-		require.Failf(t, "values differ", msg+": want %v got %v (diff %v)",
-			append(append([]any{}, args...), want, got, absf(want-got))...)
-	}
-}
-
-func requireVec3Close(t *testing.T, want, got [3]float32, i int, field string) {
-	t.Helper()
-	for k := range 3 {
-		if absf(want[k]-got[k]) > floatTolerance {
-			require.Failf(t, "values differ",
-				"entry %d: %s[%d]: want %v got %v (diff %v)",
-				i, field, k, want[k], got[k], absf(want[k]-got[k]))
+	for k := range want {
+		if math.Float32bits(want[k]) != math.Float32bits(got[k]) {
+			require.Failf(t, "values differ", "entry %d: %s[%d]: want %v got %v",
+				i, field, k, want[k], got[k])
 		}
 	}
 }

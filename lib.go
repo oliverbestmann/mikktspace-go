@@ -2,13 +2,17 @@ package mikktspace
 
 import "github.com/oliverbestmann/mikktspace-go/internal"
 
-type Face = internal.Face
-type Vertex = internal.Vertex
-type FaceVertex = internal.FaceVertex
+type (
+	Face       = internal.Face
+	Vertex     = internal.Vertex
+	FaceVertex = internal.FaceVertex
+)
 
-type Vec2 = internal.Vec2
-type Vec3 = internal.Vec3
-type Vec4 = internal.Vec4
+type (
+	Vec2 = internal.Vec2
+	Vec3 = internal.Vec3
+	Vec4 = internal.Vec4
+)
 
 type TangentSpace = internal.TangentSpace
 

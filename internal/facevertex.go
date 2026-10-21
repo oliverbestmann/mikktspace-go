@@ -1,8 +1,10 @@
 package internal
 
-type Face uint32
-type Vertex uint32
-type FaceVertex uint32
+type (
+	Face       uint32
+	Vertex     uint32
+	FaceVertex uint32
+)
 
 func NewFaceVertex(face Face, vertex Vertex) FaceVertex {
 	if vertex >= 4 {
