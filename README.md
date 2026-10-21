@@ -122,5 +122,13 @@ behavior. On the test meshes both variants produce the same output.
 
 ## License
 
-MIT, see [LICENSE](LICENSE). The algorithm is based on Morten S. Mikkelsen's
-reference implementation, which uses the Zlib license.
+This repository follows the licensing of bevy_mikktspace and has three parts:
+
+- **Code**: MIT, see [LICENSE](LICENSE). bevy_mikktspace offers MIT or
+  Apache-2.0, and this port uses MIT.
+- **Algorithm files**: the files ported from Morten S. Mikkelsen's MikkTSpace
+  are also under the Zlib license, see [LICENSE-ZLIB](LICENSE-ZLIB). These files
+  carry the original notice at the top.
+- **Test meshes**: the `.obj` files in `internal/testdata` come from
+  bevy_mikktspace and are CC0 (public domain), see
+  [internal/testdata/LICENSE.txt](internal/testdata/LICENSE.txt).
